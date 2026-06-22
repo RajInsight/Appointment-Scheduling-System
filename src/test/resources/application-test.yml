@@ -1,0 +1,30 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+  # No Redis in tests: @Cacheable/@CacheEvict become no-ops.
+  cache:
+    type: none
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  mail:
+    host: localhost
+    port: 3025
+
+app:
+  security:
+    jwt:
+      secret: dGVzdC1zZWNyZXQta2V5LWZvci1hcHBvaW50bWVudC1zY2hlZHVsaW5nLXN5c3RlbS0yNTYtYml0cyEhMTIz
+      access-token-expiration-ms: 900000
+      refresh-token-expiration-ms: 604800000
+      issuer: appointment-scheduling-system-test
+
+logging:
+  level:
+    org.testcontainers: WARN
+    com.github.dockerjava: WARN
