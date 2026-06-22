@@ -1,0 +1,319 @@
+{
+  "info": {
+    "name": "Appointment Scheduling System",
+    "description": "Healthcare appointment scheduling API. Run 'Auth > Login (admin)' first to capture the access token automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "doctorId", "value": "1" },
+    { "key": "patientId", "value": "1" },
+    { "key": "slotId", "value": "" },
+    { "key": "appointmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (patient)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newpatient\",\n  \"password\": \"secret123\",\n  \"name\": \"New Patient\",\n  \"age\": 30,\n  \"gender\": \"MALE\",\n  \"phone\": \"+1-555-0111\",\n  \"email\": \"new.patient@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var data = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "pm.test('login ok', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (patient jdoe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var data = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"jdoe\",\n  \"password\": \"Patient@123\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh"] },
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Create staff (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/staff", "host": ["{{baseUrl}}"], "path": ["api", "auth", "staff"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"dr.new\",\n  \"password\": \"Doctor@123\",\n  \"role\": \"DOCTOR\",\n  \"doctorId\": 3\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "Create doctor (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/doctors", "host": ["{{baseUrl}}"], "path": ["api", "doctors"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Strange\",\n  \"specialization\": \"Neurology\",\n  \"experience\": 15,\n  \"consultationFee\": 450.00,\n  \"active\": true,\n  \"availableDays\": [\"MONDAY\", \"WEDNESDAY\", \"FRIDAY\"]\n}" }
+          }
+        },
+        {
+          "name": "List/search doctors",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/doctors?specialization=Cardiology&page=0&size=20&sort=name,asc", "host": ["{{baseUrl}}"], "path": ["api", "doctors"], "query": [{ "key": "specialization", "value": "Cardiology" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" }, { "key": "sort", "value": "name,asc" }] }
+          }
+        },
+        {
+          "name": "Get doctor by id",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}"] } }
+        },
+        {
+          "name": "Update doctor (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Gregory House\",\n  \"specialization\": \"Diagnostics\",\n  \"experience\": 26,\n  \"consultationFee\": 550.00,\n  \"availableDays\": [\"MONDAY\", \"TUESDAY\", \"WEDNESDAY\", \"THURSDAY\", \"FRIDAY\"]\n}" }
+          }
+        },
+        {
+          "name": "Update consultation fee",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/consultation-fee", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}", "consultation-fee"] },
+            "body": { "mode": "raw", "raw": "{\n  \"consultationFee\": 600.00\n}" }
+          }
+        },
+        {
+          "name": "Add leave",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/leave", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}", "leave"] },
+            "body": { "mode": "raw", "raw": "{\n  \"leaveDate\": \"2026-12-25\",\n  \"reason\": \"Holiday\"\n}" }
+          }
+        },
+        {
+          "name": "Doctor availability",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/availability?date=2026-07-06", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}", "availability"], "query": [{ "key": "date", "value": "2026-07-06" }] } }
+        },
+        {
+          "name": "Doctor appointments",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/appointments?page=0&size=20", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}", "appointments"], "query": [{ "key": "page", "value": "0" }, { "key": "size", "value": "20" }] } }
+        },
+        {
+          "name": "Doctor statistics",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/statistics", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}", "statistics"] } }
+        },
+        {
+          "name": "Delete doctor (admin)",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/doctors/{{doctorId}}", "host": ["{{baseUrl}}"], "path": ["api", "doctors", "{{doctorId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Slots",
+      "item": [
+        {
+          "name": "Generate slots (admin/doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/slots/generate", "host": ["{{baseUrl}}"], "path": ["api", "slots", "generate"] },
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": 1,\n  \"date\": \"2026-07-06\",\n  \"maxBookingsPerSlot\": 1\n}" }
+          }
+        },
+        {
+          "name": "Get slots for date",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["var d = pm.response.json().data; if (d && d.length) { pm.collectionVariables.set('slotId', d[0].id); }"] }
+            }
+          ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/slots/1/2026-07-06", "host": ["{{baseUrl}}"], "path": ["api", "slots", "1", "2026-07-06"] } }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Book appointment (idempotent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["var d = pm.response.json().data; if (d) { pm.collectionVariables.set('appointmentId', d.id); }"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "booking-{{$guid}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/appointments", "host": ["{{baseUrl}}"], "path": ["api", "appointments"] },
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": 1,\n  \"patientId\": 1,\n  \"slotId\": {{slotId}},\n  \"symptoms\": \"Persistent headache\"\n}" }
+          }
+        },
+        {
+          "name": "Search appointments",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/appointments?doctorId=1&status=BOOKED&fromDate=2026-07-01&toDate=2026-07-31&page=0&size=20&sort=appointmentDate,desc", "host": ["{{baseUrl}}"], "path": ["api", "appointments"], "query": [{ "key": "doctorId", "value": "1" }, { "key": "status", "value": "BOOKED" }, { "key": "fromDate", "value": "2026-07-01" }, { "key": "toDate", "value": "2026-07-31" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" }, { "key": "sort", "value": "appointmentDate,desc" }] } }
+        },
+        {
+          "name": "Get appointment by id",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}"] } }
+        },
+        {
+          "name": "Reschedule appointment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/reschedule", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}", "reschedule"] },
+            "body": { "mode": "raw", "raw": "{\n  \"newSlotId\": {{slotId}}\n}" }
+          }
+        },
+        {
+          "name": "Complete appointment (doctor)",
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/complete", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}", "complete"] } }
+        },
+        {
+          "name": "Mark no-show (doctor)",
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/no-show", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}", "no-show"] } }
+        },
+        {
+          "name": "Cancel appointment",
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/cancel", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}", "cancel"] } }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "Create patient (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/patients", "host": ["{{baseUrl}}"], "path": ["api", "patients"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alice Smith\",\n  \"age\": 42,\n  \"gender\": \"FEMALE\",\n  \"phone\": \"+1-555-0199\",\n  \"email\": \"alice@example.com\",\n  \"medicalHistory\": \"Hypertension\"\n}" }
+          }
+        },
+        {
+          "name": "List patients (admin)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/patients?page=0&size=20", "host": ["{{baseUrl}}"], "path": ["api", "patients"], "query": [{ "key": "page", "value": "0" }, { "key": "size", "value": "20" }] } }
+        },
+        {
+          "name": "Get patient by id",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}"] } }
+        },
+        {
+          "name": "Patient appointments",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}/appointments", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}", "appointments"] } }
+        },
+        {
+          "name": "Patient upcoming",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}/upcoming", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}", "upcoming"] } }
+        },
+        {
+          "name": "Patient history (records)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}/history", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}", "history"] } }
+        }
+      ]
+    },
+    {
+      "name": "Medical Records",
+      "item": [
+        {
+          "name": "Create record (doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/medical-records", "host": ["{{baseUrl}}"], "path": ["api", "medical-records"] },
+            "body": { "mode": "raw", "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"diagnosis\": \"Migraine\",\n  \"prescription\": \"Sumatriptan 50mg\",\n  \"notes\": \"Follow up in 2 weeks\"\n}" }
+          }
+        },
+        {
+          "name": "Records by patient",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/medical-records/patient/{{patientId}}", "host": ["{{baseUrl}}"], "path": ["api", "medical-records", "patient", "{{patientId}}"] } }
+        },
+        {
+          "name": "Records by doctor",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/medical-records/doctor/{{doctorId}}", "host": ["{{baseUrl}}"], "path": ["api", "medical-records", "doctor", "{{doctorId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "item": [
+        {
+          "name": "Doctor statistics",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/statistics/doctor/{{doctorId}}", "host": ["{{baseUrl}}"], "path": ["api", "statistics", "doctor", "{{doctorId}}"] } }
+        }
+      ]
+    }
+  ]
+}
